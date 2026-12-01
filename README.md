@@ -9,6 +9,7 @@ Bricksper is a Mac menu-bar app that turns your voice into clean, well-punctuate
 
 - **Push-to-talk anywhere:** works in Slack, email, docs, browsers and code editors (default shortcut **⌥ Space**).
 - **Polished output:** fixes grammar, spelling and punctuation, removes "um" and "uh", and formats lists, paragraphs and emails.
+- **Concise & professional style (new):** one click in the menu bar rewrites your dictation in about half the words with a confident, professional tone, while keeping every fact, name, number, request and deadline.
 - **Sign in with Databricks:** one click, using your company login (SSO and MFA). No tokens to copy.
 - **Fast:** speech is turned into text on your Mac while you talk, so results arrive in about a second.
 - **Multilingual:** English, Hindi, Hinglish, Spanish, French, German and more.
@@ -17,8 +18,9 @@ Bricksper is a Mac menu-bar app that turns your voice into clean, well-punctuate
 - **Genie voice mode (new in v1.3):** say *"Genie, which city had the most late deliveries in October 2026?"* and the answer is pasted where you are typing, with follow-up questions that remember the conversation.
 - **Right format for every app (new):** Genie answers paste as real tables in Google Docs, Word and Gmail, as cells in Sheets and Excel, as text, tables and charts on the current slide in Slides and PowerPoint, and as Slack-style text in Slack. Links stay clickable.
 - **Answers shaped for the app (new):** Bricksper tells Genie where the answer is going, so you get a detailed report in Docs, a headline with bullets and tables in Slides, one clean table in Sheets and a short reply in Slack or Teams.
-- **Automatic charts (new):** every table in a Genie answer that suits a chart (up to 4) gets one. Your own model (through Unity Gateway) picks bar, line or donut and writes an insight title. Bricksper draws the charts on your Mac and pastes them with the answer.
+- **Automatic charts (new):** every table in a Genie answer that suits a chart gets 1 to 3 charts, one per measure that tells a different story (up to 10 per answer). Your own model (through Unity Gateway) picks bar, grouped bar (for example October vs November by city), line or donut and writes an insight title. Bricksper draws the charts on your Mac and pastes them with the answer.
 - **Live progress (new):** a seconds counter and Genie's latest step show in the menu bar while it works. Press the shortcut again to cancel.
+- **Highlighted text as context (new):** select text on screen (an email, a paragraph, a table) before asking Genie, and it is sent with your question.
 - **Keeps your clipboard:** whatever you had copied (text, images, files) is restored after each paste.
 - **Sound cues:** see [Sounds](#-sounds).
 
@@ -94,6 +96,8 @@ pkill -x Bricksper; open -a Bricksper
 
 Start your dictation with **"Genie"** and Bricksper sends your question to **Databricks Genie One** instead of polishing it. Genie picks the right Genie space or table, runs the query and writes the answer, which Bricksper pastes at your cursor.
 
+**Use what's on screen:** highlight text in any app (for example a customer email or a paragraph in a Doc) before you hold the shortcut and say *"Genie, …"*. Bricksper sends up to 4,000 characters of the selection with your question, then moves the cursor to the end of the selection so the answer is pasted after it rather than over it. It reads the selection through Accessibility, or by copying it (your clipboard is restored). Turn it off with **Settings → Connection → Send highlighted text to Genie as context**.
+
 **How to ask:**
 
 | Say | What happens |
@@ -138,7 +142,7 @@ The instruction is added to the end of your question, so it also appears in your
 
 **Automatic charts:**
 
-When a Genie answer contains tables, Bricksper sends only their column names and up to 20 rows each (up to 4 tables, in one request) to the model you chose for dictation. The model picks the best chart for each table, the columns to use, a one-line insight title and which bar to highlight, or says a table shouldn't be charted. If the model is unavailable or a choice doesn't fit its table, built-in rules decide for that table instead (dates → line, categories → bar, shares of a whole → donut, otherwise no chart). Charts are drawn on your Mac, so query results never go to a chart service.
+When a Genie answer contains tables, Bricksper sends only their column names and up to 20 rows each (up to 6 tables, in one request) to the model you chose for dictation. The model designs 1 to 3 charts per table, one for each measure that tells a different story (for example late-delivery count, late rate and average delay by city), with the columns to use, a title and which bar to highlight, or says a table shouldn't be charted. It skips charts that would only repeat another one, and uses a **grouped bar chart** when columns should be compared side by side (for example October vs November by city). For Docs and Slides, Genie is also asked for 2 to 4 tables with different breakdowns, so a typical answer gets 3 to 5 charts. Up to 10 charts are drawn per answer. If the model is unavailable or a choice doesn't fit its table, built-in rules decide for that table instead (dates → line, categories → bar, shares of a whole → donut, otherwise no chart). Charts are drawn on your Mac, so query results never go to a chart service. They follow the Genie One chart style: solid bars with the value inside each bar, gridlines, tick labels, axis titles and units kept from the data (for example `$28.1K` and a title ending in `(DBU $)`). Bars run vertically for up to 6 short labels or periods and horizontally for longer names. Negative values (for example a change column) grow from a zero line in a second colour. A one-row comparison table (for example current QTD vs prior QTD vs prior quarter) becomes a bar per column, leaving out percentage-change columns. Pick the colours in **Settings → Connection → Chart colours** (Databricks, Genie teal or Classic). Each chart in an answer gets the next colour in the palette, so several charts are easy to tell apart.
 
 | Where your cursor is | What gets pasted |
 |---|---|
@@ -183,6 +187,12 @@ Bricksper uses Databricks **OAuth user-to-machine (U2M)** sign-in, so you never 
 ## 📝 Prompt tab
 
 Open **🎙 → Settings… → Prompt** to control how your speech is polished.
+
+**Dictation style:** choose **Faithful (keep my words)** or **Concise & professional** in **Settings → Connection → Dictation style**, or tick **Concise & professional dictation** in the menu bar. Concise rewrites the dictation in about half the words with a professional tone and keeps every fact, number, name, request and deadline. Status updates with 3 or more facts become a one-line headline plus short "label: value" bullets; short messages and questions stay as 1 to 3 plain sentences. Concise keeps every number, name, role acronym (SA, AE), time word ("today", "next Friday") and deadline, keeps quotes attributed to whoever said them, and never adds a sentence you didn't say. The tone is always professional: insults, profanity and name-calling are never pasted. They are restated as a professional point about the issue, not the person ("You are an idiot" becomes "I strongly disagree with you."; "you idiot, the report was due yesterday and you still haven't sent the Q3 numbers" becomes "The report was due yesterday, and I still have not received the Q3 numbers."). If an insult or swear word still slips through, Bricksper sends the draft back once to be rewritten. If the first draft is still longer than about 72% of what you said (for dictations of 25+ words), Bricksper asks the model once more for a tighter version with a word budget, which adds about 1.5 seconds. If you have a custom prompt, Concise adds a short style rule on top of it. Example from a real dictation:
+
+| You said (58 words) | Pasted (32 words) |
+|---|---|
+| "so basically what I wanted to say is that um the customer is kind of unhappy with the latency of the dashboard and uh they want us to like look into it by Friday and also they asked whether we can add the warehouse size recommendation and I think we should also loop in the field engineering team" | "The customer is unhappy with the dashboard latency and requested an investigation by Friday. They also asked if we can add warehouse size recommendations. We should loop in the field engineering team." |
 
 | Section | What it does |
 |---|---|
@@ -233,6 +243,7 @@ Open **🎙 → Settings… → Prompt** to control how your speech is polished.
 | Genie answer was copied, not pasted (Funk) | You switched apps while Genie was thinking. Press ⌘V where you want the answer. |
 | Slack shows raw `*` or backticks | Turn on **Slack → Preferences → Advanced → Format messages with markup**. |
 | Table pasted as plain text in Google Docs | Press ⌘V (not ⌘⇧V, which pastes without formatting). |
+| Your own words were pasted with a Basso sound, and the log says `Model commented on the dictation instead of editing it` | The model replied to your dictation (for example "I cannot rewrite this" or "Please provide the transcript") instead of editing it, so Bricksper pasted your words rather than its reply. This is rare with the current prompts; smaller models (for example Claude Haiku) are the most likely to do it. If it keeps happening, pick a larger model in Settings. If you use a custom prompt, make sure it says to edit every transcript and never refuse or comment. |
 | No chart appeared | Open the log: `CHART skipped` means the model (or the rules) decided a chart would not help, for example a single row or text-only columns. Also check that **Turn Genie tables into charts** is ticked and the cursor isn't in Sheets, Excel or a code editor. |
 | Chart missing in Word or Teams but the table pasted | Some apps ignore images embedded in pasted rich text. Use **🎙 → Paste Last Genie Answer** in Google Docs, or paste the answer into Slides, where the chart is pasted as a plain image. |
 | Shortcut does nothing after you changed it | Another app may use the same keys. The log shows `Shortcut … could not be registered`; pick a different shortcut. |
