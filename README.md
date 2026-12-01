@@ -15,8 +15,9 @@ Bricksper is a Mac menu-bar app that turns your voice into clean, well-punctuate
 - **Customizable:** edit the prompt and add your own vocabulary in the Prompt tab.
 - **Never loses your words:** if the model is unavailable, your raw text is pasted instead.
 - **Genie voice mode (new in v1.3):** say *"Genie, which city had the most late deliveries in October 2026?"* and the answer is pasted where you are typing, with follow-up questions that remember the conversation.
-- **Right format for every app (new):** Genie answers paste as real tables in Google Docs, Word and Gmail, as cells in Sheets and Excel, as a slide outline in Slides and PowerPoint, and as Slack-style text in Slack. Links stay clickable.
-- **Automatic charts (new):** when Genie answers with a table that suits a chart, your own model (through Unity Gateway) picks a bar, line or donut chart and writes an insight title. Bricksper draws it on your Mac and pastes it with the answer.
+- **Right format for every app (new):** Genie answers paste as real tables in Google Docs, Word and Gmail, as cells in Sheets and Excel, as text, tables and charts on the current slide in Slides and PowerPoint, and as Slack-style text in Slack. Links stay clickable.
+- **Answers shaped for the app (new):** Bricksper tells Genie where the answer is going, so you get a detailed report in Docs, a headline with bullets and tables in Slides, one clean table in Sheets and a short reply in Slack or Teams.
+- **Automatic charts (new):** every table in a Genie answer that suits a chart (up to 4) gets one. Your own model (through Unity Gateway) picks bar, line or donut and writes an insight title. Bricksper draws the charts on your Mac and pastes them with the answer.
 - **Live progress (new):** a seconds counter and Genie's latest step show in the menu bar while it works. Press the shortcut again to cancel.
 - **Keeps your clipboard:** whatever you had copied (text, images, files) is restored after each paste.
 - **Sound cues:** see [Sounds](#-sounds).
@@ -121,18 +122,32 @@ Start your dictation with **"Genie"** and Bricksper sends your question to **Dat
 
 Genie's internal citations ("Query Result", source footnotes) are removed in every format. **🎙 → Paste Last Genie Answer** pastes the last answer again in rich-text format.
 
+**Answers shaped for the app you are in:**
+
+When you ask, Bricksper checks which app your cursor is in and adds a short format instruction to your question, so Genie writes the answer for that app:
+
+| Where your cursor is | What Genie is asked for |
+|---|---|
+| Google Docs, Word, Gmail | Title, 2 to 3 sentence executive summary, key findings as bullets, one table per useful breakdown, and a line on how the numbers were calculated |
+| Google Slides, PowerPoint, Keynote | A headline of at most 10 words, 3 to 5 bullets with bold numbers, and small tables (8 rows or fewer) |
+| Google Sheets, Excel, Numbers | One table with plain numbers (no units or separators), at most one sentence |
+| Slack, Teams | Under 120 words: one-line answer, up to 4 bullets, at most one small table |
+| Terminal, code editors | Short plain text |
+
+The instruction is added to the end of your question, so it also appears in your Genie One chat history. Detailed formats can add 10 to 20 seconds. Turn it off with **Settings → Connection → Tailor Genie answers to the app you are typing in**.
+
 **Automatic charts:**
 
-When a Genie answer contains a table, Bricksper sends only the column names and up to 20 rows to the model you chose for dictation and asks it for the best chart, the columns to use, a one-line insight title and which bar to highlight. If the model is unavailable or its choice doesn't fit the table, built-in rules decide instead (dates → line, categories → bar, shares of a whole → donut, otherwise no chart). The chart is drawn on your Mac, so query results never go to a chart service.
+When a Genie answer contains tables, Bricksper sends only their column names and up to 20 rows each (up to 4 tables, in one request) to the model you chose for dictation. The model picks the best chart for each table, the columns to use, a one-line insight title and which bar to highlight, or says a table shouldn't be charted. If the model is unavailable or a choice doesn't fit its table, built-in rules decide for that table instead (dates → line, categories → bar, shares of a whole → donut, otherwise no chart). Charts are drawn on your Mac, so query results never go to a chart service.
 
-| Where your cursor is | Chart behaviour |
+| Where your cursor is | What gets pasted |
 |---|---|
-| Google Docs, Word, Gmail, Teams | Chart image inserted above the table |
-| Google Slides, PowerPoint, Keynote | Only the chart image is pasted (the title is in the image) |
-| Slack | Text answer first, then the chart is pasted as an image attachment |
-| Google Sheets, Excel, Terminal, code editors | No chart: the table only, so you can build a native chart |
+| Google Docs, Word, Gmail, Teams | The full answer, with each chart placed directly above its table |
+| Google Slides, PowerPoint, Keynote | The text and tables first, then each chart as a separate image, all on the current slide. Click on the slide (not inside a text box) before you speak, then arrange or move items to other slides. |
+| Slack | The text answer first, then each chart as an image attachment |
+| Google Sheets, Excel, Terminal, code editors | No charts: the table only, so you can build a native chart |
 
-Charts add about 2 seconds. Turn them off with **Settings → Connection → Turn Genie tables into charts**. The log shows `CHART bar chosen by model: …` or why a chart was skipped.
+Charts add about 3 seconds. Turn them off with **Settings → Connection → Turn Genie tables into charts**. The log shows `CHART table 1: bar chosen by model: …` for each table, or why a table was skipped.
 
 **Tips for good, fast answers:**
 
@@ -214,7 +229,7 @@ Open **🎙 → Settings… → Prompt** to control how your speech is polished.
 | Said "Genie…" but it was dictated as normal text | Make "Genie" the first word (greetings like "Hi" are fine). The log shows `GENIE not triggered (transcript starts with: …)`, which tells you what the Mac heard. Also check that **Genie: enabled** shows in the menu. |
 | Genie answer is your question pasted back (Basso) | The log says why. `Genie scope not available` means you should **Sign out** and **Sign in** again; on some workspaces Genie One may not be enabled. |
 | Test Genie shows "Genie is not reachable in this workspace" | Bricksper tried both the Genie One MCP server and the Beta REST API. First **Sign out** and **Sign in with Databricks** so your sign-in includes the `ai-gateway` scope. If it still fails, ask an admin to check that you can use `system.ai.genie_one_mcp` (**Unity Gateway → MCPs**) and have **CAN USE** on a SQL warehouse. The log shows `GENIE MCP HTTP …` with the exact reason. Dictation keeps working either way. |
-| Genie takes a long time | 20 to 45 seconds is normal. Watch the counter on the icon, or press the shortcut again to cancel. Narrow questions with a fixed date range are fastest. |
+| Genie takes a long time | 20 to 45 seconds is normal, and up to about a minute for detailed Docs or Slides answers. Watch the counter on the icon, or press the shortcut again to cancel. Narrow questions with a fixed date range are fastest. |
 | Genie answer was copied, not pasted (Funk) | You switched apps while Genie was thinking. Press ⌘V where you want the answer. |
 | Slack shows raw `*` or backticks | Turn on **Slack → Preferences → Advanced → Format messages with markup**. |
 | Table pasted as plain text in Google Docs | Press ⌘V (not ⌘⇧V, which pastes without formatting). |
